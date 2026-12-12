@@ -1,0 +1,1 @@
+{ "name": "spar-modus", "version": "0.1.0", "description": "Spar-Modus: einfache Fragen beantwortet Haiku, richtige Arbeit das große Modell; zeigt das Modell jeder Antwort an.", "types": "./types/index.d.ts" }

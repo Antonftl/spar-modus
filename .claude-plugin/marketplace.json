@@ -1,0 +1,5 @@
+{
+  "name": "spar-modus",
+  "owner": { "name": "Antonftl" },
+  "plugins": [{ "name": "spar-modus", "source": "./" }]
+}
