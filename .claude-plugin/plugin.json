@@ -1,1 +1,1 @@
-{ "name": "spar-modus", "version": "0.2.0", "description": "Spar-Modus: Kleinkram an Haiku, normale Arbeit an Sonnet, schwere Aufgaben an das große Modell; zeigt das Modell jeder Antwort an.", "types": "./types/index.d.ts" }
+{ "name": "spar-modus", "version": "0.3.0", "description": "Spar-Modus: Kleinkram an Haiku, normale Arbeit an Sonnet, schwere Aufgaben an das große Modell; zeigt das Modell jeder Antwort an.", "types": "./types/index.d.ts" }

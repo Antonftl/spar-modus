@@ -8,7 +8,7 @@ export type LastAnswer = {
   isSaving: boolean
 }
 
-export type Counts = { small: number; mid: number; big: number }
+export type Counts = { small: number; mid: number; big: number; agents: number }
 
 declare module 'claude-code' {
   interface PluginState {

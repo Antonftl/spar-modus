@@ -16,9 +16,18 @@ const enabled = atom({ plugin: 'spar-modus', key: 'enabled' } as const, true)
 const last = atom({ plugin: 'spar-modus', key: 'last' } as const, null as LastAnswer | null, {
   shape: 'last-2',
 })
-const counts = atom({ plugin: 'spar-modus', key: 'counts' } as const, { small: 0, mid: 0, big: 0 } as Counts, {
-  shape: 'counts-2',
-})
+const counts = atom(
+  { plugin: 'spar-modus', key: 'counts' } as const,
+  { small: 0, mid: 0, big: 0, agents: 0 } as Counts,
+  { shape: 'counts-3' },
+)
+
+// Steht im Systemprompt, solange der Spar-Modus an ist.
+const AGENT_HINT =
+  'Spar-Modus ist aktiv. Bei großen Aufgaben, die viel Lesen, Suchen oder voneinander unabhängige Teilarbeiten brauchen, ' +
+  'verteile diese Teile auf Subagenten (Agent-Werkzeug): sie laufen auf günstigeren Modellen (Haiku für Suchen, Sonnet sonst) ' +
+  'und schonen das Kontingent. Starte mehrere davon parallel, wenn die Teile unabhängig sind. ' +
+  'Für kleine oder kurze Aufgaben starte keine Subagenten, das kostet mehr, als es spart.'
 
 const TIER_NAME: Record<Tier, string> = { klein: 'kleines', mittel: 'mittleres', groß: 'großes' }
 
@@ -95,6 +104,23 @@ export const register: Register = on => {
     await $.ui.open({ id: PANE, title: 'Spar-Modus' })
     const on_ = await read($, enabled)
     return { text: `Spar-Modus ist ${on_ ? 'AN' : 'AUS'}.` }
+  })
+
+  // Systemprompt: Hinweis auf Helfer-Agenten, nur wenn der Spar-Modus an ist.
+  on('prompt.compose', async ($, e, next) => {
+    const result = await next(e)
+    if (!(await read($, enabled))) return result
+    return { sections: [...result.sections, { id: 'spar-modus-agents', text: AGENT_HINT, scope: 'session' as const }] }
+  })
+
+  // Helfer-Agenten laufen auf günstigen Modellen, wenn niemand ausdrücklich ein Modell gewählt hat.
+  on('agent.spawn', async ($, e, next) => {
+    if (!(await read($, enabled)) || e.model !== undefined) return next(e)
+    const isSearch = /explore|search|such|find/i.test(e.subagentType)
+    const cheap = isSearch || /haiku/i.test(e.parentModel) ? SMALL : MID
+    const result = await next({ ...e, model: cheap })
+    await update($, counts, c => ({ ...c, agents: (c.agents ?? 0) + 1 }))
+    return result
   })
 
   on('turn.start', async ($, e, next) => {
@@ -176,6 +202,7 @@ export const register: Register = on => {
         <Text dimColor>
           Diese Sitzung: {c.small} × klein, {c.mid} × mittel, {c.big} × groß
         </Text>
+        <Text dimColor>Helfer-Agenten (günstig gestartet): {c.agents}</Text>
       </Box>
     )
   })
